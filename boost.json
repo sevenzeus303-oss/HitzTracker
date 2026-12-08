@@ -1,8 +1,5 @@
 {
-    "agents": [
-        "claude_code",
-        "opencode"
-    ],
+    "agents": ["claude_code", "opencode"],
     "cloud": true,
     "guidelines": true,
     "mcp": true,
@@ -13,6 +10,7 @@
         "deploying-to-cloud",
         "laravel-best-practices",
         "testing-best-practices",
+        "wayfinder-development",
         "tailwindcss-development"
     ]
 }

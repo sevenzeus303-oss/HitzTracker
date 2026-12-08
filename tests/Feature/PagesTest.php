@@ -4,6 +4,7 @@ use App\Models\Period;
 use App\Models\Student;
 use App\Models\User;
 use App\Models\Work;
+use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function () {
     $this->period = Period::factory()->active()->create([
@@ -15,8 +16,10 @@ beforeEach(function () {
 it('shows the login page to guests', function () {
     $this->get('/login')
         ->assertOk()
-        ->assertSee('PH Karya')
-        ->assertSee('Email / NIM');
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('auth/login')
+            ->has('isLocal')
+        );
 });
 
 it('shows all pengurus pages', function () {
@@ -29,11 +32,40 @@ it('shows all pengurus pages', function () {
 
     $this->actingAs($pengurus);
 
-    $this->get('/dashboard')->assertOk()->assertSee('Dashboard Pengurus');
-    $this->get('/karya')->assertOk()->assertSee('Daftar Karya');
-    $this->get('/mahasiswa')->assertOk()->assertSee('Mahasiswa');
-    $this->get('/periode')->assertOk()->assertSee($this->period->name);
-    $this->get("/portofolio/{$student->id}")->assertOk()->assertSee('Portofolio Karya');
+    $this->get('/dashboard')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('dashboard/pengurus')
+            ->where('activePeriod.name', $this->period->name)
+        );
+
+    $this->get('/karya')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('works/index')
+            ->has('works.data', 1)
+        );
+
+    $this->get('/mahasiswa')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('students/index')
+            ->has('students.data', 1)
+        );
+
+    $this->get('/periode')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('periods/index')
+            ->where('periods.0.name', $this->period->name)
+        );
+
+    $this->get("/portofolio/{$student->id}")
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('portfolio/show')
+            ->where('student.id', $student->id)
+        );
 });
 
 it('shows all mahasiswa pages', function () {
@@ -41,10 +73,24 @@ it('shows all mahasiswa pages', function () {
 
     $this->actingAs($student->user);
 
-    $this->get('/dashboard')->assertOk()->assertSee('Halo, '.$student->user->name);
-    $this->get('/karya')->assertOk();
-    $this->get('/karya/tambah')->assertOk()->assertSee('Tambah Karya');
-    $this->get("/portofolio/{$student->id}")->assertOk();
+    $this->get('/dashboard')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('dashboard/mahasiswa')
+            ->where('student.name', $student->user->name)
+        );
+
+    $this->get('/karya')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->component('works/index'));
+
+    $this->get('/karya/tambah')
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->component('works/create'));
+
+    $this->get("/portofolio/{$student->id}")
+        ->assertOk()
+        ->assertInertia(fn (Assert $page) => $page->component('portfolio/show'));
 });
 
 it('does not let a pengurus open the work submission form', function () {

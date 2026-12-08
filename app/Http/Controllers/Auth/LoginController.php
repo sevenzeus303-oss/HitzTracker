@@ -8,13 +8,16 @@ use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Validation\ValidationException;
-use Illuminate\View\View;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class LoginController extends Controller
 {
-    public function create(): View
+    public function create(): Response
     {
-        return view('auth.login');
+        return Inertia::render('auth/login', [
+            'isLocal' => app()->environment('local'),
+        ]);
     }
 
     public function store(Request $request): RedirectResponse
@@ -25,7 +28,7 @@ class LoginController extends Controller
             'remember' => ['sometimes', 'boolean'],
         ]);
 
-        $login = trim($credentials['login']);
+        $login = trim((string) $credentials['login']);
 
         $email = str_contains($login, '@')
             ? $login
@@ -44,7 +47,7 @@ class LoginController extends Controller
 
         $user = $request->user();
 
-        if ($user->isMahasiswa() && $user->student === null) {
+        if ($user !== null && $user->isMahasiswa() && $user->student === null) {
             $this->logoutWithoutRedirect($request);
 
             throw ValidationException::withMessages([
@@ -52,7 +55,7 @@ class LoginController extends Controller
             ]);
         }
 
-        if ($user->isMahasiswa() && $user->student->is_active === false) {
+        if ($user !== null && $user->isMahasiswa() && $user->student !== null && $user->student->is_active === false) {
             $this->logoutWithoutRedirect($request);
 
             throw ValidationException::withMessages([

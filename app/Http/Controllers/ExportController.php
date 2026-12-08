@@ -21,8 +21,11 @@ class ExportController extends Controller
 
         $filename = 'rekap-karya-ph-'.now()->format('Y-m-d').'.csv';
 
-        return response()->streamDownload(function () use ($query) {
+        return response()->streamDownload(function () use ($query): void {
             $output = fopen('php://output', 'w');
+            if ($output === false) {
+                return;
+            }
 
             fwrite($output, "\xEF\xBB\xBF");
 

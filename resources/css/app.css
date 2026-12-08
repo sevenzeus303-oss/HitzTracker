@@ -1,9 +1,9 @@
 @import 'tailwindcss';
 
+@import 'tw-animate-css';
+
 @source '../views';
-@source '../js';
 @source '../../vendor/laravel/framework/src/Illuminate/Pagination/resources/views/*.blade.php';
-@source '../../storage/framework/views/*.php';
 
 @custom-variant dark (&:is(.dark *));
 
@@ -45,6 +45,12 @@
     --color-input: var(--input);
     --color-ring: var(--ring);
 
+    --color-chart-1: var(--chart-1);
+    --color-chart-2: var(--chart-2);
+    --color-chart-3: var(--chart-3);
+    --color-chart-4: var(--chart-4);
+    --color-chart-5: var(--chart-5);
+
     --color-sidebar: var(--sidebar);
     --color-sidebar-foreground: var(--sidebar-foreground);
     --color-sidebar-primary: var(--sidebar-primary);
@@ -75,6 +81,11 @@
     --border: #e2e8f0;
     --input: #cbd5e1;
     --ring: #2563eb;
+    --chart-1: #2563eb;
+    --chart-2: #7c3aed;
+    --chart-3: #10b981;
+    --chart-4: #f59e0b;
+    --chart-5: #ef4444;
     --radius: 0.75rem;
     --sidebar: #ffffff;
     --sidebar-foreground: #334155;
@@ -106,6 +117,11 @@
     --border: #334155;
     --input: #334155;
     --ring: #3b82f6;
+    --chart-1: #3b82f6;
+    --chart-2: #8b5cf6;
+    --chart-3: #34d399;
+    --chart-4: #fbbf24;
+    --chart-5: #f87171;
     --sidebar: #111827;
     --sidebar-foreground: #e2e8f0;
     --sidebar-primary: #3b82f6;
@@ -122,27 +138,6 @@
     }
     100% {
         transform: translateY(-10px);
-    }
-}
-
-@media (min-width: 1024px) {
-    [data-sidebar-state='collapsed'] [data-desktop-sidebar] {
-        width: 4.5rem;
-    }
-
-    [data-sidebar-state='collapsed'] [data-sidebar-label] {
-        display: none;
-    }
-
-    [data-sidebar-state='collapsed'] [data-sidebar-item] {
-        justify-content: center;
-        padding-inline: 0.25rem;
-        background-color: transparent;
-    }
-
-    [data-sidebar-state='collapsed'] [data-sidebar-header] {
-        justify-content: center;
-        padding-inline: 0;
     }
 }
 

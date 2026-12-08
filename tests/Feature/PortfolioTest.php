@@ -4,6 +4,7 @@ use App\Models\Period;
 use App\Models\Student;
 use App\Models\User;
 use App\Models\Work;
+use Inertia\Testing\AssertableInertia as Assert;
 
 beforeEach(function () {
     $this->period = Period::factory()->active()->create();
@@ -20,8 +21,11 @@ it('lets a mahasiswa view their own portfolio', function () {
     $this->actingAs($student->user)
         ->get("/portofolio/{$student->id}")
         ->assertOk()
-        ->assertSee('Karya Portofolio Saya')
-        ->assertSee($student->nim);
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('portfolio/show')
+            ->where('student.nim', $student->nim)
+            ->where('works.0.title', 'Karya Portofolio Saya')
+        );
 });
 
 it('prevents a mahasiswa from viewing another mahasiswa portfolio', function () {
@@ -40,7 +44,10 @@ it('lets a pengurus view any portfolio', function () {
     $this->actingAs($pengurus)
         ->get("/portofolio/{$student->id}")
         ->assertOk()
-        ->assertSee($student->user->name);
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('portfolio/show')
+            ->where('student.name', $student->user->name)
+        );
 });
 
 it('only shows approved works on the portfolio', function () {
@@ -59,8 +66,11 @@ it('only shows approved works on the portfolio', function () {
     $this->actingAs($student->user)
         ->get("/portofolio/{$student->id}")
         ->assertOk()
-        ->assertSee('Karya Valid')
-        ->assertDontSee('Karya Ditolak');
+        ->assertInertia(fn (Assert $page) => $page
+            ->component('portfolio/show')
+            ->has('works', 1)
+            ->where('works.0.title', 'Karya Valid')
+        );
 });
 
 it('permits a pengurus to activate a period', function () {

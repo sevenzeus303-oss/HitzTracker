@@ -7,13 +7,16 @@ use App\Models\Period;
 use App\Models\Student;
 use App\Models\Work;
 use Illuminate\Http\Request;
-use Illuminate\View\View;
+use Illuminate\Support\Collection;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class DashboardController extends Controller
 {
-    public function __invoke(Request $request): View
+    public function __invoke(Request $request): Response
     {
         $user = $request->user();
+        abort_if($user === null, 401);
 
         if ($user->isPengurus()) {
             return $this->pengurusDashboard();
@@ -22,7 +25,7 @@ class DashboardController extends Controller
         return $this->mahasiswaDashboard($request);
     }
 
-    private function pengurusDashboard(): View
+    private function pengurusDashboard(): Response
     {
         $students = Student::query()
             ->with('user')
@@ -46,33 +49,52 @@ class DashboardController extends Controller
             ->limit(6)
             ->get();
 
-        return view('dashboard.pengurus', [
-            'students' => $students,
+        $activePeriod = Period::active();
+
+        return Inertia::render('dashboard/pengurus', [
+            'students' => $students->toBase()->map(fn (Student $student): array => [
+                'id' => $student->id,
+                'nim' => $student->nim,
+                'name' => $student->user->name,
+                'email' => $student->user->email,
+                'prodi' => $student->prodi,
+                'angkatan' => $student->angkatan,
+                'phone' => $student->phone,
+                'is_active' => $student->is_active,
+                'works_count' => (int) ($student->works_count ?? 0),
+            ])->values(),
             'stats' => $stats,
-            'recentWorks' => $recentWorks,
-            'activePeriod' => Period::active(),
+            'recentWorks' => $recentWorks->toBase()->map(fn (Work $work): array => $this->serializeWork($work))->values(),
+            'activePeriod' => $activePeriod ? $this->serializePeriod($activePeriod) : null,
+            'currentMonthLabel' => now()->translatedFormat('F Y'),
         ]);
     }
 
-    private function mahasiswaDashboard(Request $request): View
+    private function mahasiswaDashboard(Request $request): Response
     {
-        $student = $request->user()->student()->with('user')->withCount('works')->firstOrFail();
+        $user = $request->user();
+        abort_if($user === null, 401);
 
+        $student = $user->student()->with('user')->withCount('works')->firstOrFail();
+
+        /** @var Collection<string, int> $worksByType */
         $worksByType = $student->works()
             ->selectRaw('type, count(*) as total')
             ->groupBy('type')
             ->pluck('total', 'type');
 
         $stats = [
-            'works' => $student->works_count,
+            'works' => (int) ($student->works_count ?? 0),
             'works_this_month' => $student->works()
                 ->whereBetween('published_at', [now()->startOfMonth(), now()->endOfMonth()])
                 ->count(),
             'types' => collect(WorkType::cases())
-                ->map(fn (WorkType $type) => [
-                    'type' => $type,
+                ->map(fn (WorkType $type): array => [
+                    'value' => $type->value,
+                    'label' => $type->label(),
                     'total' => (int) ($worksByType[$type->value] ?? 0),
-                ]),
+                ])
+                ->values(),
         ];
 
         $recentWorks = $student->works()
@@ -82,11 +104,70 @@ class DashboardController extends Controller
             ->limit(5)
             ->get();
 
-        return view('dashboard.mahasiswa', [
-            'student' => $student,
+        $activePeriod = Period::active();
+
+        return Inertia::render('dashboard/mahasiswa', [
+            'student' => [
+                'id' => $student->id,
+                'nim' => $student->nim,
+                'name' => $student->user->name,
+                'email' => $student->user->email,
+                'prodi' => $student->prodi,
+                'angkatan' => $student->angkatan,
+                'phone' => $student->phone,
+                'is_active' => $student->is_active,
+                'works_count' => (int) ($student->works_count ?? 0),
+            ],
             'stats' => $stats,
-            'recentWorks' => $recentWorks,
-            'activePeriod' => Period::active(),
+            'recentWorks' => $recentWorks->toBase()->map(fn (Work $work): array => $this->serializeWork($work))->values(),
+            'activePeriod' => $activePeriod ? $this->serializePeriod($activePeriod) : null,
+            'currentMonthLabel' => now()->translatedFormat('F Y'),
         ]);
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function serializePeriod(Period $period): array
+    {
+        return [
+            'id' => $period->id,
+            'name' => $period->name,
+            'starts_on' => $period->starts_on->toDateString(),
+            'ends_on' => $period->ends_on->toDateString(),
+            'starts_on_formatted' => $period->starts_on->format('d/m/Y'),
+            'ends_on_formatted' => $period->ends_on->format('d/m/Y'),
+            'is_active' => $period->is_active,
+        ];
+    }
+
+    /**
+     * @return array<string, mixed>
+     */
+    private function serializeWork(Work $work): array
+    {
+        return [
+            'id' => $work->id,
+            'title' => $work->title,
+            'type' => $work->type->value,
+            'type_label' => $work->type->label(),
+            'platform' => $work->platform,
+            'url' => $work->url,
+            'published_at' => $work->published_at?->toDateString(),
+            'published_at_formatted' => $work->published_at?->format('d/m/Y'),
+            'notes' => $work->notes,
+            'status' => $work->status->value,
+            'status_label' => $work->status->label(),
+            'review_note' => $work->review_note,
+            'period' => $work->period ? [
+                'id' => $work->period->id,
+                'name' => $work->period->name,
+            ] : null,
+            'student' => $work->relationLoaded('student') ? [
+                'id' => $work->student->id,
+                'nim' => $work->student->nim,
+                'name' => $work->student->user->name,
+            ] : null,
+        ];
     }
 }

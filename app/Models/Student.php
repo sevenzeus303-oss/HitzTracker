@@ -9,7 +9,21 @@ use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property int $id
+ * @property int $user_id
+ * @property string $nim
+ * @property string|null $prodi
+ * @property string|null $angkatan
+ * @property string|null $phone
+ * @property bool $is_active
+ * @property int|null $works_count
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read User $user
+ */
 #[Fillable(['user_id', 'nim', 'prodi', 'angkatan', 'phone', 'is_active'])]
 class Student extends Model
 {

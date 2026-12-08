@@ -9,7 +9,25 @@ use Illuminate\Database\Eloquent\Attributes\Fillable;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Support\Carbon;
 
+/**
+ * @property int $id
+ * @property int $student_id
+ * @property int $period_id
+ * @property string $title
+ * @property WorkType $type
+ * @property string $platform
+ * @property string $url
+ * @property Carbon|null $published_at
+ * @property string|null $notes
+ * @property WorkStatus $status
+ * @property string|null $review_note
+ * @property Carbon|null $created_at
+ * @property Carbon|null $updated_at
+ * @property-read Student $student
+ * @property-read Period|null $period
+ */
 #[Fillable(['student_id', 'period_id', 'title', 'type', 'platform', 'url', 'published_at', 'notes', 'status', 'review_note'])]
 class Work extends Model
 {

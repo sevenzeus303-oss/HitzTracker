@@ -9,29 +9,52 @@ use App\Models\User;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
-use Illuminate\View\View;
+use Inertia\Inertia;
+use Inertia\Response;
 
 class StudentController extends Controller
 {
-    public function index(Request $request): View
+    public function index(Request $request): Response
     {
         $search = $request->string('q')->toString();
 
         $students = Student::query()
             ->with('user')
             ->withCount('works')
-            ->when($search !== '', function ($query) use ($search) {
-                $query->where(function ($query) use ($search) {
+            ->when($search !== '', function ($query) use ($search): void {
+                $query->where(function ($query) use ($search): void {
                     $query->where('nim', 'like', "%{$search}%")
                         ->orWhereHas('user', fn ($query) => $query->where('name', 'like', "%{$search}%"));
                 });
             })
             ->orderBy('nim')
             ->paginate(20)
-            ->withQueryString();
+            ->withQueryString()
+            ->through(fn (Student $student): array => [
+                'id' => $student->id,
+                'nim' => $student->nim,
+                'name' => $student->user->name,
+                'email' => $student->user->email,
+                'prodi' => $student->prodi,
+                'angkatan' => $student->angkatan,
+                'phone' => $student->phone,
+                'is_active' => $student->is_active,
+                'works_count' => (int) ($student->works_count ?? 0),
+            ]);
 
-        return view('students.index', [
+        $totalStudents = Student::query()->count();
+        $activeStudents = Student::query()->where('is_active', true)->count();
+
+        return Inertia::render('students/index', [
             'students' => $students,
+            'filters' => [
+                'q' => $search,
+            ],
+            'stats' => [
+                'total' => $totalStudents,
+                'active' => $activeStudents,
+                'inactive' => $totalStudents - $activeStudents,
+            ],
         ]);
     }
 
@@ -39,7 +62,7 @@ class StudentController extends Controller
     {
         $data = $request->validated();
 
-        $student = DB::transaction(function () use ($data) {
+        $student = DB::transaction(function () use ($data): Student {
             $user = User::query()->create([
                 'name' => $data['name'],
                 'email' => $data['email'],
@@ -57,7 +80,14 @@ class StudentController extends Controller
             ]);
         });
 
-        return back()->with('status', "Mahasiswa {$student->user->name} berhasil ditambahkan.");
+        $message = "Mahasiswa {$student->user->name} berhasil ditambahkan.";
+
+        Inertia::flash('toast', [
+            'type' => 'success',
+            'message' => $message,
+        ]);
+
+        return back()->with('status', $message);
     }
 
     public function update(Request $request, Student $student): RedirectResponse
@@ -75,6 +105,11 @@ class StudentController extends Controller
         if (! empty($data['password'])) {
             $student->user->update(['password' => $data['password']]);
         }
+
+        Inertia::flash('toast', [
+            'type' => 'success',
+            'message' => 'Data mahasiswa berhasil diperbarui.',
+        ]);
 
         return back()->with('status', 'Data mahasiswa berhasil diperbarui.');
     }
