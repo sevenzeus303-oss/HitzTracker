@@ -4,7 +4,6 @@ namespace Database\Seeders;
 
 use App\Enums\UserRole;
 use App\Models\Period;
-use App\Models\Student;
 use App\Models\User;
 use Illuminate\Database\Seeder;
 
@@ -16,10 +15,10 @@ class DatabaseSeeder extends Seeder
     public function run(): void
     {
         User::query()->firstOrCreate(
-            ['email' => 'deni@pontianakhitz.test'],
+            ['email' => 'pontianakhitz.media@gmail.com'],
             [
                 'name' => 'Pak Deni',
-                'password' => 'password',
+                'password' => 'News_Network2026',
                 'role' => UserRole::Pengurus,
                 'email_verified_at' => now(),
             ]
@@ -34,8 +33,6 @@ class DatabaseSeeder extends Seeder
             ]);
         }
 
-        if (app()->environment('local') && ! Student::query()->exists()) {
-            $this->call(DemoSeeder::class);
-        }
+        $this->call(StudentSeeder::class);
     }
 }

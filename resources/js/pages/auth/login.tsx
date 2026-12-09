@@ -9,11 +9,7 @@ import { Label } from '@/components/ui/label';
 import { Spinner } from '@/components/ui/spinner';
 import { store } from '@/routes/login';
 
-type Props = {
-    isLocal: boolean;
-};
-
-export default function Login({ isLocal }: Props) {
+export default function Login() {
     const { data, setData, post, processing, errors, reset } = useForm({
         login: '',
         password: '',
@@ -51,7 +47,7 @@ export default function Login({ isLocal }: Props) {
                             autoComplete="username"
                             value={data.login}
                             onChange={(e) => setData('login', e.target.value)}
-                            placeholder="Masukkan Email atau NIM (contoh: H10712301)"
+                            placeholder="Masukkan Email atau NIM (contoh: 19250168)"
                             className="h-11 bg-slate-50 dark:bg-slate-800"
                         />
                         <InputError message={errors.login} />
@@ -112,25 +108,6 @@ export default function Login({ isLocal }: Props) {
                     </Button>
                 </div>
             </form>
-
-            {isLocal && (
-                <div className="mt-5 rounded-2xl border border-blue-100 bg-blue-50/70 px-3.5 py-3 text-[11px] text-slate-600 dark:border-blue-900/50 dark:bg-blue-950/40 dark:text-slate-300">
-                    <p className="font-bold text-[#1e40af] dark:text-blue-300">
-                        Akun Demo (Local)
-                    </p>
-                    <p className="mt-1">
-                        Pengurus:{' '}
-                        <span className="font-mono">
-                            deni@pontianakhitz.test
-                        </span>{' '}
-                        / <span className="font-mono">password</span>
-                    </p>
-                    <p className="mt-0.5">
-                        Mahasiswa: <span className="font-mono">H10712301</span>{' '}
-                        / <span className="font-mono">password</span>
-                    </p>
-                </div>
-            )}
         </>
     );
 }

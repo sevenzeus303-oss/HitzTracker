@@ -15,9 +15,7 @@ class LoginController extends Controller
 {
     public function create(): Response
     {
-        return Inertia::render('auth/login', [
-            'isLocal' => app()->environment('local'),
-        ]);
+        return Inertia::render('auth/login');
     }
 
     public function store(Request $request): RedirectResponse

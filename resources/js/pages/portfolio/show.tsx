@@ -54,7 +54,35 @@ export default function PortfolioShow({
                 title={`Portofolio ${student.name} | PH Karya PontianakHitz`}
             />
 
-            <div className="flex flex-1 flex-col gap-6 p-4 sm:p-6 print:p-0">
+            <style>{`
+                @page {
+                    size: A4 portrait;
+                    margin: 0;
+                }
+
+                @media print {
+                    html,
+                    body {
+                        margin: 0 !important;
+                        padding: 0 !important;
+                        background: #ffffff !important;
+                        -webkit-print-color-adjust: exact;
+                        print-color-adjust: exact;
+                    }
+
+                    [data-slot="sidebar"] {
+                        display: none !important;
+                    }
+
+                    [data-slot="sidebar-wrapper"],
+                    [data-slot="sidebar-inset"] {
+                        min-height: 0 !important;
+                        background: #ffffff !important;
+                    }
+                }
+            `}</style>
+
+            <div className="flex flex-1 flex-col gap-6 p-4 sm:p-6 print:block print:p-0">
                 <div className="flex flex-wrap items-center justify-between gap-4 print:hidden">
                     <div>
                         <Link
@@ -110,7 +138,7 @@ export default function PortfolioShow({
                     </div>
                 </div>
 
-                <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8 dark:border-slate-800 dark:bg-slate-900 print:rounded-none print:border-0 print:bg-white print:p-0 print:text-slate-900 print:shadow-none">
+                <div className="rounded-2xl border border-slate-200 bg-white p-6 shadow-xs sm:p-8 dark:border-slate-800 dark:bg-slate-900 print:w-full print:rounded-none print:border-0 print:bg-white print:p-[13mm] print:text-slate-900 print:shadow-none">
                     <header className="flex flex-wrap items-start justify-between gap-4 border-b-2 border-slate-200 pb-5 dark:border-slate-800 print:border-slate-800">
                         <div className="flex items-center gap-3.5">
                             <span className="flex size-12 shrink-0 items-center justify-center rounded-xl dark:bg-white dark:p-1 print:bg-transparent print:p-0">

@@ -82,7 +82,7 @@ login.form = loginForm
 
 /**
 * @see \App\Http\Controllers\Auth\LoginController::logout
-* @see app/Http/Controllers/Auth/LoginController.php:69
+* @see app/Http/Controllers/Auth/LoginController.php:67
 * @route '/logout'
 */
 export const logout = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -97,7 +97,7 @@ logout.definition = {
 
 /**
 * @see \App\Http\Controllers\Auth\LoginController::logout
-* @see app/Http/Controllers/Auth/LoginController.php:69
+* @see app/Http/Controllers/Auth/LoginController.php:67
 * @route '/logout'
 */
 logout.url = (options?: RouteQueryOptions) => {
@@ -106,7 +106,7 @@ logout.url = (options?: RouteQueryOptions) => {
 
 /**
 * @see \App\Http\Controllers\Auth\LoginController::logout
-* @see app/Http/Controllers/Auth/LoginController.php:69
+* @see app/Http/Controllers/Auth/LoginController.php:67
 * @route '/logout'
 */
 logout.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
@@ -116,7 +116,7 @@ logout.post = (options?: RouteQueryOptions): RouteDefinition<'post'> => ({
 
 /**
 * @see \App\Http\Controllers\Auth\LoginController::logout
-* @see app/Http/Controllers/Auth/LoginController.php:69
+* @see app/Http/Controllers/Auth/LoginController.php:67
 * @route '/logout'
 */
 const logoutForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({
@@ -126,7 +126,7 @@ const logoutForm = (options?: RouteQueryOptions): RouteFormDefinition<'post'> =>
 
 /**
 * @see \App\Http\Controllers\Auth\LoginController::logout
-* @see app/Http/Controllers/Auth/LoginController.php:69
+* @see app/Http/Controllers/Auth/LoginController.php:67
 * @route '/logout'
 */
 logoutForm.post = (options?: RouteQueryOptions): RouteFormDefinition<'post'> => ({

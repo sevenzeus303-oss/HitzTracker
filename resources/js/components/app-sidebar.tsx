@@ -2,11 +2,11 @@ import { Link, router, usePage } from '@inertiajs/react';
 import {
     Award,
     CalendarDays,
-    Download,
     FileText,
     LayoutGrid,
     LogOut,
     SquarePlus,
+    UserRound,
     Users,
 } from 'lucide-react';
 import AppLogo from '@/components/app-logo';
@@ -22,9 +22,9 @@ import {
     TooltipTrigger,
 } from '@/components/ui/tooltip';
 import { dashboard, logout } from '@/routes';
-import exportRoutes from '@/routes/export';
 import periods from '@/routes/periods';
 import portfolio from '@/routes/portfolio';
+import profile from '@/routes/profile';
 import students from '@/routes/students';
 import works from '@/routes/works';
 
@@ -44,6 +44,7 @@ export function AppSidebar() {
     const isStudentsActive = currentPath.startsWith('/mahasiswa');
     const isPeriodsActive = currentPath.startsWith('/periode');
     const isPortfolioActive = currentPath.startsWith('/portofolio');
+    const isProfileActive = currentPath.startsWith('/profil');
 
     const handleLogout = () => {
         router.post(logout.url());
@@ -182,27 +183,6 @@ export function AppSidebar() {
                                     </TooltipContent>
                                 )}
                             </Tooltip>
-
-                            <Tooltip>
-                                <TooltipTrigger asChild>
-                                    <a
-                                        href={exportRoutes.works.url()}
-                                        className={navItemClass(false)}
-                                    >
-                                        <span className={navIconClass(false)}>
-                                            <Download className="size-4" />
-                                        </span>
-                                        <span className="truncate group-data-[collapsible=icon]:hidden">
-                                            Export CSV
-                                        </span>
-                                    </a>
-                                </TooltipTrigger>
-                                {isCollapsed && (
-                                    <TooltipContent side="right">
-                                        Export CSV
-                                    </TooltipContent>
-                                )}
-                            </Tooltip>
                         </>
                     ) : (
                         <>
@@ -265,6 +245,27 @@ export function AppSidebar() {
                             )}
                         </>
                     )}
+
+                    <Tooltip>
+                        <TooltipTrigger asChild>
+                            <Link
+                                href={profile.edit()}
+                                className={navItemClass(isProfileActive)}
+                            >
+                                <span className={navIconClass(isProfileActive)}>
+                                    <UserRound className="size-4" />
+                                </span>
+                                <span className="truncate group-data-[collapsible=icon]:hidden">
+                                    Profil Saya
+                                </span>
+                            </Link>
+                        </TooltipTrigger>
+                        {isCollapsed && (
+                            <TooltipContent side="right">
+                                Profil Saya
+                            </TooltipContent>
+                        )}
+                    </Tooltip>
 
                     <div className="my-3 border-t border-slate-100 pt-3 dark:border-slate-800">
                         <Tooltip>

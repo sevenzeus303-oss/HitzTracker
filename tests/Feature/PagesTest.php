@@ -18,7 +18,6 @@ it('shows the login page to guests', function () {
         ->assertOk()
         ->assertInertia(fn (Assert $page) => $page
             ->component('auth/login')
-            ->has('isLocal')
         );
 });
 

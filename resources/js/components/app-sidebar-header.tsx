@@ -6,6 +6,7 @@ import {
     LogOut,
     Moon,
     Sun,
+    UserRound,
     Users,
 } from 'lucide-react';
 import {
@@ -20,6 +21,7 @@ import { useAppearance } from '@/hooks/use-appearance';
 import { useInitials } from '@/hooks/use-initials';
 import { dashboard, logout } from '@/routes';
 import portfolio from '@/routes/portfolio';
+import profile from '@/routes/profile';
 import students from '@/routes/students';
 import type { BreadcrumbItem as BreadcrumbItemType } from '@/types';
 
@@ -136,6 +138,16 @@ export function AppSidebarHeader(_props: {
                                     </DropdownMenuItem>
                                 )
                             )}
+                            <DropdownMenuSeparator />
+                            <DropdownMenuItem asChild>
+                                <Link
+                                    href={profile.edit()}
+                                    className="cursor-pointer"
+                                >
+                                    <UserRound className="mr-2 size-4" />
+                                    Profil Saya
+                                </Link>
+                            </DropdownMenuItem>
                             <DropdownMenuSeparator />
                             <DropdownMenuItem
                                 onClick={() => router.post(logout.url())}

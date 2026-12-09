@@ -9,10 +9,10 @@ it('redirects guests to the login page', function () {
 });
 
 it('lets a pengurus log in with email', function () {
-    $user = User::factory()->pengurus()->create(['email' => 'deni@pontianakhitz.test']);
+    $user = User::factory()->pengurus()->create(['email' => 'pontianakhitz.media@gmail.com']);
 
     $this->post('/login', [
-        'login' => 'deni@pontianakhitz.test',
+        'login' => 'pontianakhitz.media@gmail.com',
         'password' => 'password',
     ])->assertRedirect('/dashboard');
 
@@ -31,10 +31,10 @@ it('lets a mahasiswa log in with their nim', function () {
 });
 
 it('rejects invalid credentials', function () {
-    User::factory()->pengurus()->create(['email' => 'deni@pontianakhitz.test']);
+    User::factory()->pengurus()->create(['email' => 'pontianakhitz.media@gmail.com']);
 
     $this->post('/login', [
-        'login' => 'deni@pontianakhitz.test',
+        'login' => 'pontianakhitz.media@gmail.com',
         'password' => 'salah',
     ])->assertSessionHasErrors('login');
 
